@@ -113,3 +113,51 @@ print("Erreur moyenne finale :", round(mean_errors(best_a, best_b, weight, conso
 #squared_errors() fait pareil mais met les écarts au carré pour punir davantage les grosses erreurs.
 #Les deux boucles for testent des milliers de combinaisons de a et b pour garder automatiquement celle qui fait le moins d'erreurs.
 
+#jour 3
+
+# Étape 1 : Retrouver la droite avec scikit-learn
+X50 = sample[["poids_kg"]] / 1000
+y50 = sample["conso_l100km"]
+
+modele50 = LinearRegression()
+modele50.fit(X50, y50)
+print("\nDroite scikit-learn :", round(modele50.coef_[0], 2), round(modele50.intercept_, 2))
+
+# Étape 2 : Séparer entraînement (80 %) et test (20 %)
+X = cars[["poids_kg"]]
+y = cars["conso_l100km"]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+print("Tailles train / test :", len(X_train), len(X_test))
+
+# Étape 3 : Apprendre puis mesurer
+modele = LinearRegression()
+modele.fit(X_train, y_train)
+predictions = modele.predict(X_test)
+print("Erreur moyenne (1 variable) :", round(mean_absolute_error(y_test, predictions), 2))
+
+mean_pred = [y_train.mean()] * len(y_test)
+print("Erreur moyenne (moyenne simple) :", round(mean_absolute_error(y_test, mean_pred), 2))
+
+# Étape 4 : Passer à trois variables
+VARIABLES = ["poids_kg", "horsepower", "cylindree_cm3"]
+X3 = cars[VARIABLES]
+
+X3_train, X3_test, y3_train, y3_test = train_test_split(X3, y, test_size=0.2, random_state=42)
+
+modele3 = LinearRegression()
+modele3.fit(X3_train, y3_train)
+predictions3 = modele3.predict(X3_test)
+
+print("Coefficients 3 variables :", dict(zip(VARIABLES, modele3.coef_)))
+print("Erreur moyenne (3 variables) :", round(mean_absolute_error(y3_test, predictions3), 2))
+
+# Étape 5 : Prédire une voiture
+car = pd.DataFrame([[1356, 86, 3277]], columns=VARIABLES)
+print("Prédiction voiture :", round(modele3.predict(car)[0], 2))
+
+#On utilise la bibliothèque scikit-learn qui trouve la meilleure droite toute seule avec fit(), là où on la cherchait avec des boucles au jour 2.
+#On sépare les données en deux parties (80 % pour entraîner l'IA et 20 % pour la tester sur des voitures qu'elle ne connaît pas).
+#On mesure son erreur moyenne avec mean_absolute_error() et on la compare à une IA qui prédirait toujours la moyenne : la nôtre se trompe environ deux fois et demie moins.
+#Ensuite on refait la même chose avec trois critères (poids, puissance, cylindrée) au lieu d'un seul, et l'erreur ne baisse presque pas.
+#Enfin, on utilise predict() pour estimer la consommation d'une nouvelle voiture.
