@@ -58,7 +58,7 @@ plt.show()
 
 # Étape 1 : Échantillon de 50 voitures
 sample = cars.sample(50, random_state=42)
-weight = (sample["weight"] / 1000).tolist()
+weight = (sample["poids_kg"] / 1000).tolist()
 conso = sample["conso_l100km"].tolist()
 
 # Étape 2 : Fonctions de prédiction et d'erreur moyenne
